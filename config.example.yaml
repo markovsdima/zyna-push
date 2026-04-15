@@ -1,0 +1,11 @@
+listen: ":8080"
+
+# Shared secret. Synapse must send it as: Authorization: Bearer <token>
+auth_token: "change-me-to-a-long-random-string"
+
+apns:
+  key_path: "/etc/zyna-push/AuthKey_XXXXXXXXXX.p8"
+  key_id: "XXXXXXXXXX"
+  team_id: "YYYYYYYYYY"
+  bundle_id: "com.example.matrix.ios"
+  production: false
