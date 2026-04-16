@@ -34,7 +34,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	h := gateway.New(apnsClient, log, cfg.AuthToken)
+	h := gateway.New(apnsClient, log)
 	srv := &http.Server{
 		Addr:              cfg.Listen,
 		Handler:           h.Routes(),

@@ -1,7 +1,5 @@
-listen: ":8080"
-
-# Shared secret. Synapse must send it as: Authorization: Bearer <token>
-auth_token: "change-me-to-a-long-random-string"
+# Localhost only — Synapse reaches the gateway on the same host.
+listen: "127.0.0.1:8090"
 
 apns:
   key_path: "/etc/zyna-push/AuthKey_XXXXXXXXXX.p8"
