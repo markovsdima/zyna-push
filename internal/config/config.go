@@ -8,9 +8,8 @@ import (
 )
 
 type Config struct {
-	Listen    string   `yaml:"listen"`
-	AuthToken string   `yaml:"auth_token"`
-	APNs      APNsConf `yaml:"apns"`
+	Listen string   `yaml:"listen"`
+	APNs   APNsConf `yaml:"apns"`
 }
 
 type APNsConf struct {
@@ -31,13 +30,10 @@ func Load(path string) (*Config, error) {
 		return nil, fmt.Errorf("parse config: %w", err)
 	}
 	if c.Listen == "" {
-		c.Listen = ":8080"
+		c.Listen = "127.0.0.1:8080"
 	}
 	if c.APNs.KeyPath == "" || c.APNs.KeyID == "" || c.APNs.TeamID == "" || c.APNs.BundleID == "" {
 		return nil, fmt.Errorf("apns: key_path, key_id, team_id, bundle_id are required")
-	}
-	if c.AuthToken == "" {
-		return nil, fmt.Errorf("auth_token is required")
 	}
 	return &c, nil
 }

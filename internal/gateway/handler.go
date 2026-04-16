@@ -1,11 +1,9 @@
 package gateway
 
 import (
-	"crypto/subtle"
 	"encoding/json"
 	"log/slog"
 	"net/http"
-	"strings"
 
 	"github.com/markovsdima/zyna-push/internal/apns"
 )
@@ -13,34 +11,22 @@ import (
 const maxBodyBytes = 1 << 20 // 1 MiB
 
 type Handler struct {
-	apns      *apns.Client
-	log       *slog.Logger
-	authToken []byte
+	apns *apns.Client
+	log  *slog.Logger
 }
 
-func New(client *apns.Client, log *slog.Logger, authToken string) *Handler {
-	return &Handler{apns: client, log: log, authToken: []byte(authToken)}
+func New(client *apns.Client, log *slog.Logger) *Handler {
+	return &Handler{apns: client, log: log}
 }
 
 func (h *Handler) Routes() http.Handler {
 	mux := http.NewServeMux()
-	mux.Handle("POST /_matrix/push/v1/notify", h.authMiddleware(http.HandlerFunc(h.notify)))
+	mux.HandleFunc("POST /_matrix/push/v1/notify", h.notify)
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
 	})
 	return mux
-}
-
-func (h *Handler) authMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		got := []byte(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
-		if subtle.ConstantTimeCompare(got, h.authToken) != 1 {
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
 }
 
 // Matrix Push Gateway API request/response.
