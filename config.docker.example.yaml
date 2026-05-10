@@ -1,0 +1,10 @@
+# Listen on all interfaces inside the container so Docker port mapping and
+# service-to-service networking can reach the gateway.
+listen: "0.0.0.0:8090"
+
+apns:
+  key_path: "/keys/AuthKey_XXXXXXXXXX.p8"
+  key_id: "XXXXXXXXXX"
+  team_id: "YYYYYYYYYY"
+  bundle_id: "com.app.zyna.Zyna"
+  production: false

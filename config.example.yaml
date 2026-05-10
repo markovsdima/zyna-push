@@ -5,5 +5,5 @@ apns:
   key_path: "/etc/zyna-push/AuthKey_XXXXXXXXXX.p8"
   key_id: "XXXXXXXXXX"
   team_id: "YYYYYYYYYY"
-  bundle_id: "com.example.matrix.ios"
+  bundle_id: "com.app.zyna.Zyna"
   production: false
