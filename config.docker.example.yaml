@@ -3,8 +3,14 @@
 listen: "0.0.0.0:8090"
 
 apns:
+  app_id: "com.app.zyna.Zyna"
   key_path: "/keys/AuthKey_XXXXXXXXXX.p8"
   key_id: "XXXXXXXXXX"
   team_id: "YYYYYYYYYY"
   bundle_id: "com.app.zyna.Zyna"
   production: false
+
+fcm:
+  app_id: "com.zyna.app"
+  project_id: "zyna-android"
+  service_account_path: "/keys/firebase-service-account.json"
