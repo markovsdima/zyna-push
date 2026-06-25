@@ -13,6 +13,7 @@ import (
 
 	"github.com/markovsdima/zyna-push/internal/apns"
 	"github.com/markovsdima/zyna-push/internal/config"
+	"github.com/markovsdima/zyna-push/internal/fcm"
 	"github.com/markovsdima/zyna-push/internal/gateway"
 )
 
@@ -34,7 +35,19 @@ func main() {
 		os.Exit(1)
 	}
 
-	h := gateway.New(apnsClient, log)
+	var fcmClient *fcm.Client
+	if cfg.FCM.Enabled() {
+		fcmClient, err = fcm.New(cfg.FCM)
+		if err != nil {
+			log.Error("init fcm", "err", err)
+			os.Exit(1)
+		}
+	}
+
+	h := gateway.New(apnsClient, fcmClient, gateway.Options{
+		APNsAppID: cfg.APNs.AppID,
+		FCMAppID:  cfg.FCM.AppID,
+	}, log)
 	srv := &http.Server{
 		Addr:              cfg.Listen,
 		Handler:           h.Routes(),
@@ -48,7 +61,7 @@ func main() {
 	defer stop()
 
 	go func() {
-		log.Info("listening", "addr", cfg.Listen, "production", cfg.APNs.Production)
+		log.Info("listening", "addr", cfg.Listen, "apns_production", cfg.APNs.Production, "fcm_enabled", cfg.FCM.Enabled())
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Error("http server", "err", err)
 			stop()

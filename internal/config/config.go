@@ -10,14 +10,22 @@ import (
 type Config struct {
 	Listen string   `yaml:"listen"`
 	APNs   APNsConf `yaml:"apns"`
+	FCM    FCMConf  `yaml:"fcm"`
 }
 
 type APNsConf struct {
+	AppID      string `yaml:"app_id"`
 	KeyPath    string `yaml:"key_path"`
 	KeyID      string `yaml:"key_id"`
 	TeamID     string `yaml:"team_id"`
 	BundleID   string `yaml:"bundle_id"`
 	Production bool   `yaml:"production"`
+}
+
+type FCMConf struct {
+	AppID              string `yaml:"app_id"`
+	ProjectID          string `yaml:"project_id"`
+	ServiceAccountPath string `yaml:"service_account_path"`
 }
 
 func Load(path string) (*Config, error) {
@@ -35,5 +43,17 @@ func Load(path string) (*Config, error) {
 	if c.APNs.KeyPath == "" || c.APNs.KeyID == "" || c.APNs.TeamID == "" || c.APNs.BundleID == "" {
 		return nil, fmt.Errorf("apns: key_path, key_id, team_id, bundle_id are required")
 	}
+	if c.APNs.AppID == "" {
+		c.APNs.AppID = c.APNs.BundleID
+	}
+	if c.FCM.Enabled() {
+		if c.FCM.AppID == "" || c.FCM.ProjectID == "" || c.FCM.ServiceAccountPath == "" {
+			return nil, fmt.Errorf("fcm: app_id, project_id, service_account_path are required when fcm is configured")
+		}
+	}
 	return &c, nil
+}
+
+func (c FCMConf) Enabled() bool {
+	return c.AppID != "" || c.ProjectID != "" || c.ServiceAccountPath != ""
 }
